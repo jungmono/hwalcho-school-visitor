@@ -1,0 +1,23 @@
+{
+  "name": "school-visitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "활초 School Visitor — 학교 방문자관리 (Cloudflare Workers + D1)",
+  "scripts": {
+    "deploy": "npx wrangler deploy"
+  },
+  "cloudflare": {
+    "label": "활초 School Visitor",
+    "bindings": {
+      "DB": {
+        "description": "방문 기록과 설정이 저장되는 데이터베이스입니다. 그대로 두고 다음으로 넘어가세요."
+      },
+      "SETUP_CODE": {
+        "description": "처음 한 번만 쓰는 설치 코드입니다. 본인만 아는 긴 문자열(12자 이상)을 적으세요. 설치 후 /setup 화면에서 입력합니다."
+      }
+    }
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
