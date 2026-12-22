@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>활초 School Visitor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--teal:#0b5b55;--deep:#07413d;--sun:#facc15;--ink:#12302d;--mist:#dff0ec}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 'Pretendard Variable',Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.12;font-weight:800;letter-spacing:-.04em}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.2;font-weight:800;letter-spacing:-.035em}h3{font-size:20px;line-height:1.35;font-weight:800}
+button{font:inherit;cursor:pointer;border:0}button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(16px,calc((100% - 1240px)/2))}
+.top{background:var(--teal);color:#fff;padding-bottom:clamp(24px,3vw,44px)}
+.lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:end}.lead p{color:#d3ebe6;max-width:34em}
+.steps{display:flex;gap:8px;overflow-x:auto;margin-top:28px;padding:4px 0}
+.steps button{flex:1 0 auto;min-height:48px;padding:0 18px;border-radius:12px;background:var(--deep);color:#d3ebe6;font-weight:700}
+.steps [aria-current=true]{background:var(--sun);color:#2b2300}
+#say{margin:14px 0 18px;font-size:18px;font-weight:600;min-height:3.2em;max-width:62em}
+.stage{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;position:relative}
+.view{display:flex;flex-direction:column;height:min(780px,88vh);min-height:600px;background:#fff;overflow:hidden;position:relative;color:var(--ink)}
+.phone{border:9px solid #0d1f1d;border-radius:38px}.pad{border:9px solid #0d1f1d;border-radius:22px}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;background:#0d1f1d;color:#fff;font-size:14px}.bar b{margin-right:auto}
+.bar button{min-height:36px;padding:0 12px;border-radius:9px;background:#27403c;color:#fff;font-size:14px;font-weight:600}.bar [aria-pressed=true]{background:#fff;color:#0d1f1d}
+iframe{flex:1;width:100%;border:0;background:#eef2f6}
+.note{position:absolute;z-index:3;top:58px;left:12px;right:12px;max-width:440px;margin-left:auto;text-align:left;background:#fff;color:var(--ink);border-radius:16px;padding:13px 16px;box-shadow:0 14px 40px #0009;border:2px solid var(--sun);display:grid;line-height:1.4}.phone .note{top:52px}
+.note small{font-size:13px;color:#4d6663}.note b{font-size:16px}.note span{font-size:14px}.note i{font-style:normal;font-size:13px;font-weight:700;color:var(--teal);margin-top:4px}
+#load{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:var(--deep);border-radius:22px;font-weight:700}
+.tabs{display:none}.foot{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:16px;font-size:15px;color:#d3ebe6}.foot span{flex:1 1 300px}
+.foot button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--deep);color:#fff;font-weight:700}
+.feat{list-style:none;padding:0;margin-top:28px;border-top:2px solid var(--ink)}
+.feat li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr) auto;gap:8px 32px;align-items:center;padding:20px 0;border-bottom:1px solid #bfd6d1}
+.feat button{min-height:44px;padding:0 18px;border-radius:10px;background:var(--mist);color:var(--deep);font-weight:700}
+.how{background:var(--sun);color:#2b2300}.how ol{list-style:none;padding:0;margin:28px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px}
+.how li{border-top:3px solid #2b2300;padding-top:14px}.how li p{margin-top:6px}
+.go{display:inline-flex;align-items:center;min-height:54px;padding:0 26px;border-radius:12px;background:#2b2300;color:#fff;font-weight:800;text-decoration:none}
+.know{background:var(--deep);color:#fff}.know div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;margin-top:24px}.know p{color:#d3ebe6;margin-top:6px}
+@media(max-width:1000px){
+.lead,.stage{grid-template-columns:minmax(0,1fr)}.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;min-height:46px;border-radius:12px;background:var(--deep);color:#d3ebe6;font-weight:700}.tabs [aria-selected=true]{background:#fff;color:var(--ink)}
+.dot::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sun);margin-left:8px}
+.stage[data-on=visit] .pad,.stage[data-on=staff] .phone{display:none}.phone{max-width:460px;width:100%;margin:auto}
+.feat li{grid-template-columns:minmax(0,1fr) auto}.feat p{grid-column:1/-1;grid-row:2}.how ol,.know div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.phone,.pad{border-width:5px;border-radius:22px}.bar b{width:100%}}
+</style></head><body>
+<section class="band top" id="demo">
+<div class="lead"><h1>활초 School Visitor,<br>직접 눌러 보세요</h1>
+<p>활초초등학교에서 직접 만들어 쓰고 있는 학교 방문자관리의 체험판입니다. 화면에 나오는 사람과 연락처, 행사는 모두 가상이고, 여기서 입력한 내용은 어디에도 저장되지 않습니다.</p></div>
+<div class="steps"><button data-step="apply" aria-current="true">방문 신청</button><button data-step="approve">담임 승인</button><button data-step="gate">입교·퇴교</button><button data-step="event">학교행사</button><button data-step="ledger">등록대장</button></div>
+<p id="say" aria-live="polite">학부모가 휴대폰으로 신청하면 담임에게 알림이 갑니다.</p>
+<div class="tabs" role="tablist"><button id="tab-visit" data-tab="visit" role="tab" aria-selected="true">방문자 휴대폰</button><button id="tab-staff" data-tab="staff" role="tab" aria-selected="false">교직원 화면</button></div>
+<div class="stage" data-on="visit"><div id="load">체험용 학교를 준비하고 있어요.</div>
+<div class="view phone"><div class="bar"><b>방문자 휴대폰</b></div><button class="note" id="note-visit" hidden><small></small><b></b><span></span><i>눌러서 열기</i></button><iframe id="f-visit" title="방문자 휴대폰 화면" sandbox="allow-scripts allow-forms"></iframe></div>
+<div class="view pad"><div class="bar"><b id="who">교직원 화면</b><button data-role="grade3">3학년 담임</button><button data-role="guard1">안전지킴이</button><button data-role="vice">교감</button></div><button class="note" id="note-staff" hidden><small></small><b></b><span></span><i>눌러서 열기</i></button><iframe id="f-staff" title="교직원 화면" sandbox="allow-scripts allow-forms"></iframe></div></div>
+<div class="foot"><span>로그인 화면이 나오면 비밀번호는 아무거나 넣어도 됩니다. 실제 시스템은 개인 비밀번호가 있어야 들어갑니다.</span><button id="reset">처음 상태로 되돌리기</button></div>
+</section>
+<section class="band"><h2>종이 대장 대신 이렇게 바뀝니다</h2><ul class="feat">
+<li><h3>방문 신청</h3><p>학부모는 앱 설치나 가입 없이 학교 홈페이지 링크로 신청합니다. 학년과 반을 고르면 담임이 자동으로 연결됩니다.</p><button data-step="apply">해 보기</button></li>
+<li><h3>승인과 알림</h3><p>신청이 오면 담당 교직원에게 알림이 갑니다. 승인하면 방문자는 방문승인증을 받고, 미승인이면 사유를 봅니다.</p><button data-step="approve">해 보기</button></li>
+<li><h3>입교·퇴교와 취소</h3><p>안전지킴이는 버튼 하나로 처리합니다. 지금 교내에 누가 있는지 보이고, 잘못 누른 것은 되돌리되 취소한 사람과 시각이 남습니다.</p><button data-step="gate">해 보기</button></li>
+<li><h3>학교행사</h3><p>공개수업처럼 손님이 많은 날은 한 명씩 등록하지 않고 행사 하나로 등록합니다. 장소, 시간, 예상 인원이 지킴이 화면에 뜹니다.</p><button data-step="event">해 보기</button></li>
+<li><h3>당일 방문 알림</h3><p>평일 아침 8시에 오늘 올 방문자 명단이 교감, 행정실, 안전지킴이처럼 지정한 사람에게 알림으로 갑니다.</p><button data-step="morning">해 보기</button></li>
+<li><h3>등록대장</h3><p>누가 언제 들어오고 나갔고 누가 처리했는지 기간별로 찾아보고, 엑셀용 파일로 저장하거나 인쇄합니다.</p><button data-step="ledger">해 보기</button></li>
+</ul></section>
+<section class="band how"><h2>우리 학교에서 쓰려면</h2><ol>
+<li><h3>계정 두 개를 만듭니다</h3><p>Cloudflare와 GitHub에 가입합니다. 둘 다 무료 계정이면 됩니다.</p></li>
+<li><h3>설치 버튼을 누릅니다</h3><p>활초 School Visitor 설치 페이지의 「Deploy to Cloudflare」를 누르고, 나만 아는 설치 코드(12자 이상)를 정합니다. 데이터베이스는 자동으로 만들어집니다.</p></li>
+<li><h3>학교 이름과 명단을 넣습니다</h3><p>처음 설정 화면에서 학교 이름과 관리자를 정하고 교직원 명단을 입력합니다. 홈페이지에 방문 신청 주소를 걸면 끝입니다.</p></li></ol>
+<a class="go" href="https://github.com/jungmono/hwalcho-school-visitor" target="_blank" rel="noopener">활초 School Visitor 설치하기</a></section>
+<section class="band know"><h2>도입 전에 확인하세요</h2><div>
+<section><h3>자료는 학교마다 따로</h3><p>설치한 학교의 계정에만 저장되고 다른 학교와 섞이지 않습니다. 관리자는 두 명 이상 지정하는 것이 좋습니다.</p></section>
+<section><h3>방문 기록은 자동 삭제</h3><p>기본은 12개월 뒤 전체 삭제입니다. 설정에서 3개월부터 3년까지 바꿀 수 있고, 삭제한 기록은 되살릴 수 없습니다.</p></section>
+<section><h3>개인정보 협의가 먼저</h3><p>방문자 이름과 연락처를 외부 클라우드에 보관합니다. 쓰기 전에 학교 개인정보 보호책임자와 처리 방침을 먼저 확인하세요.</p></section></div></section>
+<script src="sql-asm.js"></script><script src="engine.js"></script><script src="demo.js"></script>
+</body></html>
