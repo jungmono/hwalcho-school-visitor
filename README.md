@@ -5,6 +5,12 @@
 학부모·강사·업체 방문을 미리 신청받고, 교직원이 승인하고, 안전지킴이가 입·퇴교를 처리하는 학교용 방문자관리입니다.
 Cloudflare 무료 계정만 있으면 설치할 수 있고, 학교마다 따로 운영되어 다른 학교와 자료가 섞이지 않습니다.
 
+체험판: https://jungmono.github.io/hwalcho-school-visitor/
+
+- 여러 날짜, 매주·격주 반복 방문을 한 번에 신청하고 등록합니다.
+- 학교운영위원회처럼 함께 오는 모임은 명단으로 저장해 두고 날짜만 정해 등록합니다.
+- 학교행사, 입·퇴교 처리와 취소, 당일 방문 알림, 등록대장을 함께 씁니다.
+
 ## 설치 (버튼 한 번)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/jungmono/hwalcho-school-visitor)
