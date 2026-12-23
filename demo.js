@@ -68,6 +68,9 @@ async function seed(SQL) {
   await must('staff', 'sevSave', [[
     { title: '학부모 공개수업', from: T, st: '10:40', et: '11:20', place: '각 교실', target: '전 학년 학부모', n: '약 60명' },
     { title: '학부모회 정기회의', from: day(1).toISOString().slice(0, 10), st: '14:00', et: '15:30', place: '다목적실', target: '학부모회', n: '12' }]]);
+  const W4 = [0, 7, 14, 21].map(n => { const d = new Date(weekday(1) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); });
+  await must('staff', 'staffRegister', [{ 구분: '강사', 방문자성명: '고운솔', 연락처: '010-0000-2206', '소속(업체)': '방과후 바이올린', 방문목적: '방과후수업', 방문일: W4[0], 방문시간: '14:00' }, W4, '매주']);
+  await must('staff', 'visitListSave', [{ name: '학교운영위원회', type: '기타', until: day(365).toISOString().slice(0, 10), ppl: [['나루미', '3301', '00라 3301'], ['도아린', '3302', ''], ['류하늬', '3303', '00마 3303'], ['모해찬', '3304', ''], ['소이랑', '3305', '']].map(([n, t, c]) => ({ n, p: '010-0000-' + t, c })) }]);
   jar.staff = {};
 }
 // 서버가 바깥으로 보내는 요청: 알림만 화면 위 배너로 바꾸고 나머지는 막습니다.
@@ -76,7 +79,7 @@ async function outside(u) {
   setTimeout(async () => {
     const id = u.slice(KEY.length), n = (await call('visit', 'pushNote', [u])).ok; if (!n) return;
     if (id === 'visitor') banner('visit', n.t, n.b, '방문자 휴대폰', () => openVisit('#mine'));
-    else { const m = id.slice(6); if (n.tag === 'visit-today' && m !== role) return; banner('staff', n.t, n.b, who(m), () => { if (n.tag === 'visit-today') return enter(m, 'home'); light('approve'); enter(m, 'visit'); }); }
+    else { const m = id.slice(6); if (/^visit-today/.test(n.tag) && m !== role) return; banner('staff', n.t, n.b, who(m), () => { if (/^visit-today/.test(n.tag)) return enter(m, 'home'); light('approve'); enter(m, 'visit'); }); }
   }, 350);
   return { status: 201, text: async () => '' };
 }
@@ -106,12 +109,14 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 addEventListener('message',e=>{if(e.source!==P)return;const m=e.data||{};if(m.t==='res'){const f=wait[m.id];delete wait[m.id];f&&f(m.d)}else if(m.t==='refresh'){try{if(D&&!document.querySelector('#modal.on'))load()}catch(x){}}else if(m.t==='go'){goTo(m.p)}else if(m.t==='fill')fill()});
 function goTo(p,k){k=k||0;let ok=false;try{ok=!!D}catch(x){}if(ok){if(page!==p)go(p)}else if(k<60)setTimeout(()=>goTo(p,k+1),80)}
 if(C.go)addEventListener('DOMContentLoaded',()=>goTo(C.go));
+function press(l,k){k=k||0;if(!l.length)return;let ok=false;try{ok=!!D}catch(x){}const e=ok&&document.querySelector(l[0]);if(e&&e.offsetParent!==null){e.click();setTimeout(()=>press(l.slice(1)),350)}else if(k<60)setTimeout(()=>press(l,k+1),80)}
+if(C.press)addEventListener('DOMContentLoaded',()=>setTimeout(()=>press(C.press),300));
 function fill(k){k=k||0;let ok=false;try{ok=!!window.__sn&&!!CONF}catch(x){}if(!ok){if(k<60)setTimeout(()=>fill(k+1),80);return}
  const q=s=>document.querySelector(s),set=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
  const nb=[...document.querySelectorAll('#tkn')][0];if(nb&&!q('#ticket').classList.contains('hide'))nb.click();document.querySelectorAll('.tabs button')[0].click();
  const d=new Date(tm+'T00:00');while(d.getDay()%6===0||HOL.has(d.toLocaleDateString('sv-SE')))d.setDate(d.getDate()+1);pick(d.toLocaleDateString('sv-SE'));
  setType('학부모');set('[name=방문시간]','15:00');set('[name=방문자성명]',C.names[Math.floor(Math.random()*C.names.length)]);set('[name=연락처]','010-0000-'+String(1000+Math.floor(Math.random()*8999)));
- set('[name=학년]','3');set('[name=학생이름]','이봄');q('.agree input').checked=true;setTimeout(()=>{vchk();q('#sub').scrollIntoView({block:'end'});scrollTo(0,document.body.scrollHeight)},60)}
+ set('[name=학년]','3');set('[name=학생이름]','이봄');q('.agree input[required]').checked=true;setTimeout(()=>{vchk();q('#sub').scrollIntoView({block:'end'});scrollTo(0,document.body.scrollHeight)},60)}
 if(C.fill)addEventListener('DOMContentLoaded',()=>fill());
 })()<\/script>`);
 let pages = {};
@@ -128,9 +133,9 @@ async function show(side, cfg) {
   frames[side].srcdoc = html.replace('<head>', () => '<head>' + boot(Object.assign({ side, store: store[side], names: ['이한봄', '정다솜', '송아름', '권마루', '배하랑'] }, cfg)));
 }
 const openVisit = (hash, fill) => { tab('visit'); $('#note-visit').hidden = true; return show('visit', { path: '/visit', hash, fill, ep: KEY + 'visitor' }); };
-async function enter(id, go) {
+async function enter(id, go, press) {
   jar.staff = {}; await must('staff', 'pwLogin', [id, PW, true]); role = id; tab('staff'); $('#note-staff').hidden = true; mark();
-  return show('staff', { path: '/staff', go, ep: KEY + 'staff-' + id });
+  return show('staff', { path: '/staff', go, press, ep: KEY + 'staff-' + id });
 }
 function mark() { $$('[data-role]').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === role)); $('#who').textContent = role ? who(role) : '로그인 화면'; }
 function tab(side) { $('.stage').dataset.on = side; ['visit', 'staff'].forEach(s => $('#tab-' + s).setAttribute('aria-selected', s === side)); $('#tab-' + side).classList.remove('dot'); }
@@ -153,6 +158,8 @@ const STEPS = {
   approve: ['담임 화면입니다. 노란 줄이 승인을 기다리는 신청이에요. 「승인」을 누르면 방문자 휴대폰으로 알림이 갑니다.', () => enter('grade3', 'visit')],
   gate: ['안전지킴이 화면입니다. 오늘 올 분의 「입교」를 눌러 보세요. 잘못 눌렀다면 「입교 취소」로 되돌리고, 그 기록도 남습니다.', () => enter('guard1', 'home')],
   event: ['교감 화면입니다. 손님이 많은 날은 「학교행사 등록」 한 번으로 지킴이 화면에 행사와 예상 인원이 뜹니다.', () => enter('vice', 'home')],
+  repeat: ['교감 화면의 등록 창입니다. 달력에서 오는 날을 여러 개 누르거나 「매주」를 누르면 방과후강사처럼 되풀이해 오는 분을 한 번에 등록합니다.', () => enter('vice', 'home', ['[data-reg]', '#rgd'])],
+  list: ['명단으로 등록하는 창입니다. 저장해 둔 학교운영위원회 명단에서 못 오는 분만 체크를 빼고 날짜와 시간, 목적을 정해 등록합니다.', () => enter('vice', 'home', ['[data-reg]', '#rm2'])],
   morning: ['평일 아침 8시에 가는 알림입니다. 화면 위쪽에 뜬 알림을 누르면 오늘 방문 예정자가 열립니다.', async () => { await enter('vice', 'home'); await must('staff', 'todayNow', []); }],
   ledger: ['등록대장입니다. 누가 언제 들어오고 나갔는지, 누가 처리했는지 기간별로 찾아봅니다.', () => enter('vice', 'visit')]
 };
